@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>版本更新日志</title>
+    <style>
+        :root {
+            --theme: #10B981;
+            --theme-glow: rgba(16, 185, 129, 0.28);
+            --glass-bg: rgba(255, 255, 255, 0.12);
+            --glass-bg-hover: rgba(255, 255, 255, 0.25);
+            --glass-bg-active: rgba(255, 255, 255, 0.38);
+            --glass-border: rgba(255, 255, 255, 0.28);
+            --glass-border-hover: rgba(255, 255, 255, 0.5);
+            --glass-shadow: 0 2px 16px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(255, 255, 255, 0.15) inset, 0 1px 0 rgba(255, 255, 255, 0.4) inset;
+            --glass-shadow-hover: 0 10px 34px rgba(0, 0, 0, 0.07), 0 0 0 1px rgba(255, 255, 255, 0.25) inset, 0 1px 0 rgba(255, 255, 255, 0.5) inset;
+            --glass-shadow-active: 0 2px 6px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(255, 255, 255, 0.18) inset;
+            --radius: 18px;
+            --radius-lg: 22px;
+            --transition: 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+            --blur-amount: 20px;
+            --saturate-amount: 150%;
+            --text-primary: #1a1a1a;
+            --text-secondary: #5c544a;
+            --text-muted: #9a9085;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(155deg, #ece7df 0%, #f4f0ea 20%, #efeae3 45%, #f7f3ed 70%, #e8e3da 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            letter-spacing: -0.01em;
+            color: var(--text-primary);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* 动态光斑背景 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -28%;
+            left: -18%;
+            width: 68vw;
+            height: 68vw;
+            max-width: 560px;
+            max-height: 560px;
+            background: radial-gradient(circle at 40% 35%, var(--theme-glow) 0%, transparent 72%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            animation: ambientGlow1 10s ease-in-out infinite;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -22%;
+            right: -16%;
+            width: 56vw;
+            height: 56vw;
+            max-width: 460px;
+            max-height: 460px;
+            background: radial-gradient(circle at 55% 60%, rgba(139, 92, 246, 0.12) 0%, transparent 68%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            animation: ambientGlow2 13s ease-in-out infinite;
+        }
+
+        @keyframes ambientGlow1 {
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.65;
+            }
+            33% {
+                transform: translate(50px, -30px) scale(1.16);
+                opacity: 0.88;
+            }
+            66% {
+                transform: translate(-28px, 22px) scale(0.86);
+                opacity: 0.48;
+            }
+        }
+        @keyframes ambientGlow2 {
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.48;
+            }
+            40% {
+                transform: translate(-40px, 28px) scale(1.2);
+                opacity: 0.72;
+            }
+            75% {
+                transform: translate(22px, -18px) scale(0.82);
+                opacity: 0.35;
+            }
+        }
+
+        /* 主容器 */
+        .log-container {
+            width: 100%;
+            max-width: 520px;
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            animation: fadeUp 0.8s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .log-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            text-align: center;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            text-shadow: 0 1px 3px rgba(255, 255, 255, 0.5);
+        }
+
+        /* 自定义玻璃态下拉 */
+        .custom-dropdown {
+            width: 100%;
+            position: relative;
+        }
+
+        .dropdown-head {
+            width: 100%;
+            padding: 16px 20px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--blur-amount)) saturate(var(--saturate-amount));
+            -webkit-backdrop-filter: blur(var(--blur-amount)) saturate(var(--saturate-amount));
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all var(--transition);
+            box-shadow: var(--glass-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        .dropdown-head::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 40%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, transparent 100%);
+            border-radius: var(--radius) var(--radius) 0 0;
+            pointer-events: none;
+            transition: opacity var(--transition);
+        }
+        .dropdown-head:hover {
+            background: var(--glass-bg-hover);
+            border-color: var(--glass-border-hover);
+            box-shadow: var(--glass-shadow-hover);
+        }
+        .dropdown-head:active {
+            transform: scale(0.98);
+            background: var(--glass-bg-active);
+            box-shadow: var(--glass-shadow-active);
+            transition: transform 0.12s;
+        }
+        .dropdown-head svg {
+            width: 18px;
+            height: 18px;
+            stroke: var(--text-secondary);
+            transition: transform 0.3s ease;
+            flex-shrink: 0;
+        }
+        .dropdown-head.active svg {
+            transform: rotate(180deg);
+        }
+
+        /* 下拉选项面板 - 玻璃悬浮 */
+        .dropdown-list {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(26px) saturate(180%);
+            -webkit-backdrop-filter: blur(26px) saturate(180%);
+            border-radius: var(--radius);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+            overflow: hidden;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(10px);
+            transition: all 0.3s cubic-bezier(0.22, 0.61, 0.36, 1);
+            z-index: 999;
+        }
+        .dropdown-list.show {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            width: 100%;
+            padding: 14px 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #3a3a3a;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            background: transparent;
+        }
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+        .dropdown-item:hover {
+            background: rgba(255, 255, 255, 0.35);
+            color: #111;
+            padding-left: 26px;
+        }
+        .dropdown-item:active {
+            background: rgba(255, 255, 255, 0.5);
+            transition: background 0.1s;
+        }
+        .dropdown-item.active {
+            background: rgba(255, 255, 255, 0.4);
+            color: var(--theme);
+            font-weight: 600;
+            box-shadow: inset 3px 0 0 var(--theme);
+        }
+
+        /* 日志展示框 - 默认隐藏，选择后出现 */
+        .log-show-box {
+            width: 100%;
+            padding: 24px;
+            background: rgba(30, 30, 35, 0.65);
+            backdrop-filter: blur(24px) saturate(120%);
+            -webkit-backdrop-filter: blur(24px) saturate(120%);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: var(--radius-lg);
+            color: #f0f0f0;
+            font-size: 0.9rem;
+            line-height: 2;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+            white-space: pre-wrap;
+            word-break: break-word;
+            min-height: 100px;
+            /* 默认完全隐藏 */
+            display: none;
+            opacity: 0;
+            transform: translateY(12px);
+        }
+
+        /* 显示并播放动画 */
+        .log-show-box.visible {
+            display: block;
+            animation: showBox 0.5s cubic-bezier(0.2, 1, 0.25, 1) forwards;
+        }
+
+        @keyframes showBox {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+                box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+                box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.12) inset, 0 0 20px rgba(16, 185, 129, 0.1);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .log-title {
+                font-size: 1.8rem;
+            }
+            .dropdown-head {
+                padding: 14px 16px;
+                font-size: 0.9rem;
+            }
+            .log-show-box {
+                padding: 18px;
+                font-size: 0.82rem;
+            }
+            body {
+                padding: 12px;
+            }
+            .log-container {
+                gap: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="log-container">
+        <h1 class="log-title">版本更新日志</h1>
+
+        <!-- 自定义玻璃态下拉 -->
+        <div class="custom-dropdown">
+            <div class="dropdown-head" id="dropHead">
+                <span id="dropText">请选择对应版本</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </div>
+            <div class="dropdown-list" id="dropList">
+                <div class="dropdown-item" data-key="v100">Ver1.0.0(初始版本)</div>
+                <div class="dropdown-item" data-key="v110">Ver1.1.0</div>
+                <div class="dropdown-item" data-key="v120">Ver1.2.0</div>
+                <div class="dropdown-item" data-key="v121">Ver1.2.1</div>
+                <div class="dropdown-item" data-key="v122">Ver1.2.2</div>
+                <div class="dropdown-item" data-key="v150">Ver1.5.0(重要更新)</div>
+                <div class="dropdown-item" data-key="v151">Ver1.5.1</div>
+                <div class="dropdown-item" data-key="v2500">Ver25.0.0(年度重要更新)</div>
+                <div class="dropdown-item" data-key="v2501">Ver25.0.1</div>
+                <div class="dropdown-item" data-key="v2502">Ver25.0.2</div>
+                <div class="dropdown-item" data-key="v2503">Ver25.0.3</div>
+                <div class="dropdown-item" data-key="v261">Ver26.1(年度重要更新)</div>
+            </div>
+        </div>
+
+        <div class="log-show-box" id="logBox"></div>
+    </div>
+
+    <script>
+        const dropHead = document.getElementById('dropHead');
+        const dropList = document.getElementById('dropList');
+        const dropText = document.getElementById('dropText');
+        const logBox = document.getElementById('logBox');
+        const items = document.querySelectorAll('.dropdown-item');
+
+        const logData = {
+            v100: `1. 搭建基础页面整体框架
+2. 添加基础功能模块
+3. 加入丝滑页面入场动画`,
+            v110: `1. 全新网页化视觉重构
+2. 优化页面动画
+3. 全机型移动端适配优化`,
+            v120: `1. 采用现代简约UI设计
+2. 微调交互过渡动画
+3. 修复小屏显示兼容问题`,
+            v121: `1. 优化界面细节间距
+2. 提升切换动画流畅度
+3. 优化文字排版可读性`,
+            v122: `1. 调整了配色体系
+2. 优化加载动画表现
+3. 新增随机选择器，进制转换器`,
+            v150: `1. 重构底层布局结构
+2. 升级现代浅色系风格
+3. 新增随机吸猫吸狗`,
+            v151: `1. 修复底栏显示bug
+2. 优化下拉选择交互
+3. 提升页面加载速度`,
+            v2500: `1. 全新改版，视觉风格优化，全新UI界面
+2. 统一现代设计语言
+3. 新增AI对话，AI图片生成功能，AI赋能，更进一步`,
+            v2501: `1. 微调文字层级大小
+2. 优化内容框渐变质感
+3. 新增倒计时工具`,
+            v2502: `1. 优化PAD端触控体验
+2. 调整内边距排版布局
+3. 新增DeepSeek-V3调用工具`,
+            v2503: `1. 已部署至Github，可通过链接访问
+2. 新增推广页`,
+            v261: `1. UI再次焕新，全新浅绿主题色，更自然
+2. 仿原生设计，交互体验提升
+3. 新增设置选项，可进行主题颜色设置，更随心
+4. DeepSeek全新接入V4-Flash接口，对话更高效
+5. DeepSeek-V4对话页全新升级，新增流式输出，自定义APIkey，夜间模式，对话记录一键清除等功能，对话体验再升级
+6. 新增二维码生成工具`
+        };
+
+        // 展开/收起下拉
+        dropHead.addEventListener('click', (e) => {
+            e.stopPropagation();
+            dropList.classList.toggle('show');
+            dropHead.classList.toggle('active');
+        });
+
+        // 选择版本
+        items.forEach(item => {
+            item.addEventListener('click', () => {
+                // 清除其他选中状态
+                items.forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+                dropText.innerText = item.innerText;
+
+                const key = item.dataset.key;
+                if (logData[key]) {
+                    logBox.innerText = logData[key];
+                    // 重播动画：先移除visible类，强制回流后再添加
+                    logBox.classList.remove('visible');
+                    void logBox.offsetWidth; // 触发回流
+                    logBox.classList.add('visible');
+                }
+
+                // 关闭下拉
+                dropList.classList.remove('show');
+                dropHead.classList.remove('active');
+            });
+        });
+
+        // 点击外部关闭下拉
+        document.addEventListener('click', (e) => {
+            if (!document.querySelector('.custom-dropdown').contains(e.target)) {
+                dropList.classList.remove('show');
+                dropHead.classList.remove('active');
+            }
+        });
+
+        // 阻止下拉列表点击冒泡
+        dropList.addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+    </script>
+</body>
+</html>
